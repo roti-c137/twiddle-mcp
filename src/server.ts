@@ -88,7 +88,7 @@ async function actionDiff(session: DeviceSession): Promise<string> {
 }
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "mobile-verify-mcp", version: "0.1.0" });
+  const server = new McpServer({ name: "twiddle-mcp", version: "0.1.0" });
   const sessions = new SessionManager();
 
   // ── Verify primitives ────────────────────────────────────────────────

@@ -1,11 +1,11 @@
 {
-  "name": "mobile-verify-mcp",
+  "name": "twiddle-mcp",
   "version": "0.1.0",
-  "description": "MCP server for iOS Simulator & Android Emulator with blocking wait_for primitives and semantic UI diffs — no screenshot polling",
+  "description": "Stop your agent twiddling its thumbs \u2014 blocking wait_for primitives and semantic UI diffs for the iOS Simulator and Android Emulator",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "mobile-verify-mcp": "dist/index.js"
+    "twiddle-mcp": "dist/index.js"
   },
   "files": [
     "dist"
@@ -44,5 +44,9 @@
     "tsx": "^4.23.1",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roti-c137/twiddle-mcp.git"
   }
 }

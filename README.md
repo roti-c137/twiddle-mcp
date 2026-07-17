@@ -1,4 +1,6 @@
-# mobile-verify-mcp
+# twiddle-mcp
+
+> Stop your agent twiddling its thumbs. — a [Twiddle Thumb Studio](https://github.com/roti-c137) tool
 
 **Blocking `wait_for` primitives and semantic UI diffs for the iOS Simulator and Android Emulator.** An MCP server that lets coding agents (Claude Code, Cursor, any MCP client) drive and — critically — *verify* mobile apps without screenshot → sleep → screenshot polling.
 
@@ -19,7 +21,7 @@ One tool call. No sleeps, no screenshot diffing, no wasted tokens.
 // .mcp.json
 {
   "mcpServers": {
-    "mobile-verify": { "command": "npx", "args": ["-y", "mobile-verify-mcp"] }
+    "twiddle": { "command": "npx", "args": ["-y", "twiddle-mcp"] }
   }
 }
 ```
