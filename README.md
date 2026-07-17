@@ -52,8 +52,21 @@ pnpm build       # dist/index.js
 examples/ios-demo/build.sh   # build + install the SwiftUI demo on the booted sim
 ```
 
+## Benchmark
+
+Measured against mobile-mcp, Maestro MCP, and the raw adb-screenshot baseline on the demo app (tap → verify a 2s async load; medians, canonical agent patterns, full method in [bench/RESULTS.md](bench/RESULTS.md)):
+
+| | agent turns | context/verification | est. total |
+|---|---|---|---|
+| **mobile-verify-mcp** | **2** | **1 KB** | **11s** |
+| mobile-mcp | 3+ (1 poll/turn) | 3 KB | 16s |
+| maestro-mcp | 1 (flow YAML) | 0.3 KB | 10s |
+| adb + screenshots (default) | 3 | **117 KB** | 12s |
+
+On failure (`wait_for` timeout), the agent gets the full current UI tree to reason over; a failed Maestro flow returns a 288-byte error string, and polling patterns return their last snapshot. Every extra second of app latency costs polling tools another turn; it costs `wait_for` nothing.
+
 ## Status
 
-Early. iOS + Android verified end-to-end (see `scratch/` e2e scripts). Roadmap: event-driven AccessibilityService transport on Android, Compose demo app, competitive benchmark vs mobile-mcp / Maestro MCP / screenshot-polling baseline.
+Early but working: iOS + Android verified end-to-end over real MCP stdio (see `bench/` and `examples/`). Roadmap: event-driven AccessibilityService transport on Android, iOS benchmark, agent-level benchmark via headless Claude Code sessions (`bench/run.mjs`).
 
 MIT

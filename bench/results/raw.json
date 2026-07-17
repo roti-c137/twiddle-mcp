@@ -1,0 +1,10 @@
+[
+  {
+    "contender": "mobile-verify-mcp",
+    "task": "async-content",
+    "run": 1,
+    "ok": false,
+    "wallMs": 300010,
+    "error": "Command failed: claude -p An Android emulator is running with the app dev.mobileverify.demo installed. Force-stop and launch the app, tap the 'Load Data' button, wait for loading to complete, and report the exact status text shown when it finishes. Reply with ONLY the status text. --output-format js"
+  }
+]
