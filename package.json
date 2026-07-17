@@ -1,0 +1,48 @@
+{
+  "name": "mobile-verify-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for iOS Simulator & Android Emulator with blocking wait_for primitives and semantic UI diffs — no screenshot polling",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mobile-verify-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ios-simulator",
+    "android-emulator",
+    "ui-testing",
+    "accessibility",
+    "wait-for",
+    "claude-code"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "appium-uiautomator2-server": "^10.3.2",
+    "appium-webdriveragent": "^15.1.6",
+    "execa": "^9.5.0",
+    "fast-xml-parser": "^5.10.1",
+    "undici": "^7.10.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.4.0",
+    "tsx": "^4.23.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "type": "XCUIElementTypeApplication",
+  "label": "DemoApp",
+  "name": "DemoApp",
+  "rect": { "x": 0, "y": 0, "width": 393, "height": 852 },
+  "isEnabled": "1",
+  "children": [
+    {
+      "type": "XCUIElementTypeWindow",
+      "rect": { "x": 0, "y": 0, "width": 393, "height": 852 },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "children": [
+        {
+          "type": "XCUIElementTypeOther",
+          "rect": { "x": 0, "y": 0, "width": 393, "height": 852 },
+          "isEnabled": "1",
+          "isVisible": "1",
+          "children": [
+            {
+              "type": "XCUIElementTypeNavigationBar",
+              "label": "Home",
+              "name": "Home",
+              "rect": { "x": 0, "y": 59, "width": 393, "height": 44 },
+              "isEnabled": "1",
+              "isVisible": "1",
+              "children": [
+                {
+                  "type": "XCUIElementTypeStaticText",
+                  "label": "Home",
+                  "rect": { "x": 170, "y": 70, "width": 53, "height": 22 },
+                  "isEnabled": "1",
+                  "isVisible": "1"
+                }
+              ]
+            },
+            {
+              "type": "XCUIElementTypeStaticText",
+              "label": "9:41",
+              "name": "clock",
+              "rect": { "x": 30, "y": 20, "width": 40, "height": 20 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeButton",
+              "label": "Load Data",
+              "name": "loadButton",
+              "rect": { "x": 120, "y": 400, "width": 153, "height": 44 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeActivityIndicator",
+              "label": "In progress",
+              "name": "spinner",
+              "rect": { "x": 180, "y": 480, "width": 33, "height": 33 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeStaticText",
+              "label": "Loading…",
+              "name": "statusLabel",
+              "rect": { "x": 150, "y": 530, "width": 93, "height": 22 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeStaticText",
+              "label": "Hidden helper",
+              "rect": { "x": 0, "y": 900, "width": 100, "height": 20 },
+              "isEnabled": "1",
+              "isVisible": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
