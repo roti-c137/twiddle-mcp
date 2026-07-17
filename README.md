@@ -56,14 +56,16 @@ examples/ios-demo/build.sh   # build + install the SwiftUI demo on the booted si
 
 ## Benchmark
 
-Measured against mobile-mcp, Maestro MCP, and the raw adb-screenshot baseline on the demo app (tap → verify a 2s async load; medians, canonical agent patterns, full method in [bench/RESULTS.md](bench/RESULTS.md)):
+Measured against mobile-mcp, Maestro MCP, and the raw screenshot baseline on both platforms (tap → verify a 2s async load; medians over repeated runs, canonical agent patterns, full method in [bench/RESULTS.md](bench/RESULTS.md)):
 
-| | agent turns | context/verification | est. total |
+| | agent turns | context/verification | est. total (Android / iOS) |
 |---|---|---|---|
-| **mobile-verify-mcp** | **2** | **1 KB** | **11s** |
-| mobile-mcp | 3+ (1 poll/turn) | 3 KB | 16s |
-| maestro-mcp | 1 (flow YAML) | 0.3 KB | 10s |
-| adb + screenshots (default) | 3 | **117 KB** | 12s |
+| **twiddle-mcp** | **2** | **1 KB** | **11s / 9s** |
+| mobile-mcp | 3–4 (1 poll/turn) | 3 KB | 16s / 14s* |
+| maestro-mcp | 1 (flow YAML) | 0.3 KB | 10s / 6s |
+| screenshots + shell (default) | 3 | **117 KB** | 12s / ✗ (simctl cannot tap) |
+
+\* iOS requires a workaround for mobile-mcp's fractional-coordinate click bug (see RESULTS.md).
 
 On failure (`wait_for` timeout), the agent gets the full current UI tree to reason over; a failed Maestro flow returns a 288-byte error string, and polling patterns return their last snapshot. Every extra second of app latency costs polling tools another turn; it costs `wait_for` nothing.
 

@@ -1,0 +1,35 @@
+[
+  {
+    "contender": "mobile-mcp",
+    "task": "async-content",
+    "run": 1,
+    "turns": 4,
+    "toolMs": 1728,
+    "contextBytes": 1742,
+    "selfVerified": true,
+    "verified": true,
+    "estTotalMs": 13728
+  },
+  {
+    "contender": "mobile-mcp",
+    "task": "async-content",
+    "run": 2,
+    "turns": 4,
+    "toolMs": 1711,
+    "contextBytes": 1742,
+    "selfVerified": true,
+    "verified": true,
+    "estTotalMs": 13711
+  },
+  {
+    "contender": "mobile-mcp",
+    "task": "async-content",
+    "run": 3,
+    "turns": 4,
+    "toolMs": 1721,
+    "contextBytes": 1742,
+    "selfVerified": true,
+    "verified": true,
+    "estTotalMs": 13721
+  }
+]
