@@ -1,5 +1,5 @@
 {
-  "name": "twiddle-mcp",
+  "name": "@twiddlethumb/twiddle-mcp",
   "version": "0.1.0",
   "description": "Stop your agent twiddling its thumbs \u2014 blocking wait_for primitives and semantic UI diffs for the iOS Simulator and Android Emulator",
   "license": "MIT",
@@ -48,5 +48,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/roti-c137/twiddle-mcp.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

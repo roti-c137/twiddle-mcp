@@ -21,7 +21,7 @@ One tool call. No sleeps, no screenshot diffing, no wasted tokens.
 // .mcp.json
 {
   "mcpServers": {
-    "twiddle": { "command": "npx", "args": ["-y", "twiddle-mcp"] }
+    "twiddle": { "command": "npx", "args": ["-y", "@twiddlethumb/twiddle-mcp"] }
   }
 }
 ```
