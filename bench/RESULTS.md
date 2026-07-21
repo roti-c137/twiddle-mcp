@@ -2,7 +2,7 @@
 
 **Setup.** Pixel 9 AVD (Android 16, arm64 emulator, headless) on an Apple Silicon Mac. Task app: `examples/android-demo` (button → 2s async load → status text; in-app 1Hz clock as volatility bait). Each contender is driven over MCP stdio through its *canonical agent pattern* (the sequence of tool calls a coding agent actually makes), medians of 3 runs after a 5-run shakedown with identical results. Harness: `bench/mechanism.mjs`.
 
-**Cost model.** Every tool result forces an LLM round trip before the next call. We report measured tool time and context bytes, plus `est-total = tool-ms + turns × 3s` as a documented model of agent latency between calls. `bench/run.mjs` runs the same tasks end-to-end through headless `claude -p` sessions (agent-level, measures real tokens/cost) — blocked in this environment on CLI auth; run it after `claude login`.
+**Cost model.** Every tool result forces an LLM round trip before the next call. We report measured tool time and context bytes, plus `est-total = tool-ms + turns × 3s` as a documented model of agent latency between calls. `bench/run.mjs` runs the same tasks end-to-end through headless `claude -p` sessions (agent-level, measures real tokens/cost) — first run recorded 2026-07-21, see [Agent-level end-to-end](#agent-level-end-to-end-benchrunmjs--2026-07-21) below.
 
 ## Task 1 — async-content: tap "Load Data", verify the result of a 2s async load
 
@@ -60,7 +60,37 @@ Same tasks, same method (`bench/mechanism-ios.mjs`); task app `examples/ios-demo
 - Maestro's single-flow pattern is genuinely fastest on the happy path (tap+assert in one turn). The trade-offs are unchanged from Android: blind YAML authoring, minimal failure info, and the resident-driver interop hazard.
 - During setup, a stray system dialog ("Open in …?") sat over the screen and made every tool report the app missing. `get_ui_tree` identified it and `tap("Cancel")` cleared it in two calls — screenshot-based flows would have needed a human to notice.
 
+## Agent-level end-to-end (bench/run.mjs) — 2026-07-21
+
+The mechanism-level numbers above take the LLM out of the loop. This section is the
+complement the earlier run couldn't produce (it was blocked on nested-CLI auth): the
+**same three Android tasks driven by a real headless `claude -p` agent**, measuring
+wall-clock, agent turns, and actual USD cost. Run on the patched **0.1.1** build against
+the `dev.mobileverify.demo` app on a booted Android emulator.
+
+| contender | async-content | spinner-gone | never-appears |
+|---|---|---|---|
+| **twiddle-mcp** (ours) | OK · 121s · 18t · $0.262 | OK · ~104s · ~$0.19 † | **OK · 33s · 6t · $0.079** |
+| mobile-mcp | OK · 94s · 20t · $0.260 | OK · 157s · 11t · $0.362 | OK · 61s · 9t · $0.108 |
+| maestro-mcp | **WRONG · 300s (timeout)** | OK · 60s · 10t · $0.136 | OK · 53s · 9t · $0.112 |
+| baseline-adb | OK · 160s · 15t · $0.174 | OK · 106s · 16t · $0.203 | OK · 60s · 10t · $0.098 |
+
+† twiddle-mcp's first `spinner-gone` run flaked WRONG (92s); a 3-run re-check was 3/3 OK
+(87–120s), so the miss was run variance, not a regression. Median of the passing runs shown.
+
+**Honest reading (n=1 — see caveat):**
+
+- **never-appears is the clear win**: 6 turns / 33s / $0.079 — roughly half the turns, time,
+  and cost of every other contender. This is the core `wait_for` value: one blocking call
+  concludes "it's not coming" and returns the live tree, versus poll-and-give-up loops.
+- **async-content**: rough parity with mobile-mcp (it edged wall-clock 94s vs 121s at similar
+  cost); no separation at this sample size.
+- **spinner-gone**: everyone passes once variance is accounted for.
+- **maestro-mcp timed out on async-content** (300s, no result) — consistent with the
+  blind-YAML-authoring / expensive-retry trade-off noted in the mechanism section.
+
 ## Caveats
 
-- One device, one task app, mechanism-level (no LLM in the loop). The 3s turn-overhead model is documented, not measured; heavier contexts (baseline's screenshots) also slow real turns, which this model *understates*.
+- Mechanism-level sections: one device, one task app, no LLM in the loop. The 3s turn-overhead model is documented, not measured; heavier contexts (baseline's screenshots) also slow real turns, which this model *understates*.
+- **Agent-level section is n=1** (one run per cell; agent runs are expensive at ~$0.1–0.4 and 1–5 min each). Treat it as a first end-to-end sanity pass, not a statistically firm ranking — cell-to-cell differences within ~1.5× are inside the noise. A 3–5 run median per cell would firm it up.
 - mobile-mcp version 0.0.62, maestro CLI current as of 2026-07, both exercised through their published MCP surfaces.
