@@ -1,6 +1,7 @@
 {
   "name": "@twiddlethumb/twiddle-mcp",
   "version": "0.1.1",
+  "packageManager": "pnpm@10.34.5",
   "description": "Stop your agent twiddling its thumbs \u2014 blocking wait_for primitives and semantic UI diffs for the iOS Simulator and Android Emulator",
   "license": "MIT",
   "type": "module",
