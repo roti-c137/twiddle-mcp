@@ -4,11 +4,13 @@ import { listAndroidDevices } from "./drivers/android/adb.js";
 import { listSimulators } from "./drivers/ios/simctl.js";
 import type { ButtonName } from "./drivers/types.js";
 import { SessionManager, type DeviceSession } from "./session.js";
-import { diffTrees, renderDiff } from "./tree/diff.js";
+import { diffTrees, isEmptyDiff, renderDiff } from "./tree/diff.js";
 import type { UINode } from "./tree/model.js";
 import { describeNode, queryTree, renderTree, type Selector } from "./tree/render.js";
+import { findAlertButton } from "./tree/alerts.js";
 import { waitForIdle } from "./wait/idle.js";
 import { sleep } from "./wait/poller.js";
+import { scrollUntilVisible } from "./wait/scroll.js";
 import { waitFor } from "./wait/wait-for.js";
 
 const deviceParam = z
@@ -41,12 +43,13 @@ function errorText(s: string) {
  */
 async function resolveTarget(
   session: DeviceSession,
-  args: { ref?: string; selector?: Selector; x?: number; y?: number },
-): Promise<{ x: number; y: number; node?: UINode } | { error: string }> {
+  args: { ref?: string; selector?: Selector; x?: number; y?: number; scroll?: boolean },
+): Promise<{ x: number; y: number; node?: UINode; scrolled?: number } | { error: string }> {
   if (args.x !== undefined && args.y !== undefined) return { x: args.x, y: args.y };
 
   const snap = await session.snapshot();
   let node: UINode | undefined;
+  let scrolled = 0;
 
   if (args.ref) {
     node = snap.byRef.get(args.ref);
@@ -58,7 +61,20 @@ async function resolveTarget(
       };
     }
   } else if (args.selector) {
-    const matches = queryTree(snap.tree, args.selector);
+    let matches = queryTree(snap.tree, args.selector);
+    if (matches.length === 0 && args.scroll) {
+      const search = await scrollUntilVisible(session, args.selector);
+      matches = search.matches;
+      scrolled = search.swipes;
+      if (matches.length === 0) {
+        return {
+          error:
+            `No element matches the selector after scrolling ${search.swipes} time(s)` +
+            `${search.exhausted ? " (reached the end of the scrollable content)" : ""}.\n\nCurrent UI:\n` +
+            renderTree((session.latest ?? snap).tree),
+        };
+      }
+    }
     if (matches.length === 0) {
       return { error: `No element matches the selector.\n\nCurrent UI:\n` + renderTree(snap.tree) };
     }
@@ -75,7 +91,7 @@ async function resolveTarget(
     return { error: "Provide ref, selector, or x/y coordinates." };
   }
 
-  return { x: node!.frame.x + node!.frame.w / 2, y: node!.frame.y + node!.frame.h / 2, node };
+  return { x: node!.frame.x + node!.frame.w / 2, y: node!.frame.y + node!.frame.h / 2, node, scrolled };
 }
 
 /** One settle-poll after an action so the agent sees what changed. */
@@ -238,13 +254,14 @@ export function createServer(): McpServer {
     "tap",
     {
       description:
-        "Tap an element by [ref=eN] from get_ui_tree/wait_for, by selector, or by x/y. Refs re-resolve against the live tree; if the element is gone you get the current tree instead of a blind tap. Returns a mini-diff of what the tap changed.",
+        "Tap an element by [ref=eN] from get_ui_tree/wait_for, by selector, or by x/y. Refs re-resolve against the live tree; if the element is gone you get the current tree instead of a blind tap. With scroll:true, a selector that isn't on screen is searched for by scrolling through the content first. Returns a mini-diff of what the tap changed.",
       inputSchema: {
         device: deviceParam,
         ref: z.string().optional(),
         selector: selectorShape,
         x: z.number().optional(),
         y: z.number().optional(),
+        scroll: z.boolean().optional().describe("Scroll to find the selector if it's not currently visible"),
       },
     },
     async (args) => {
@@ -253,7 +270,8 @@ export function createServer(): McpServer {
       if ("error" in target) return errorText(target.error);
       await session.driver.tap(target.x, target.y);
       const what = target.node ? describeNode(target.node) : `(${target.x}, ${target.y})`;
-      return text(`Tapped ${what}. Changes:\n${await actionDiff(session)}`);
+      const scrollNote = target.scrolled ? ` (after scrolling ${target.scrolled}×)` : "";
+      return text(`Tapped ${what}${scrollNote}. Changes:\n${await actionDiff(session)}`);
     },
   );
 
@@ -328,6 +346,76 @@ export function createServer(): McpServer {
       const session = await sessions.get(args.device);
       await session.driver.pressButton(args.button as ButtonName);
       return text(`Pressed ${args.button}. Changes:\n${await actionDiff(session)}`);
+    },
+  );
+
+  server.registerTool(
+    "handle_alert",
+    {
+      description:
+        "Accept or dismiss a blocking alert/dialog (system permission prompts, 'Open in …?' sheets, in-app modals). Finds the right button from the current UI tree — no coordinates needed. Use buttonText for a specific button. Returns what was tapped and what changed; if no alert is present you get the current tree.",
+      inputSchema: {
+        device: deviceParam,
+        action: z.enum(["accept", "dismiss"]).optional().describe("Default 'dismiss' (the safe choice)"),
+        buttonText: z.string().optional().describe("Tap this specific button instead of the action vocabulary"),
+      },
+    },
+    async (args) => {
+      const session = await sessions.get(args.device);
+      const snap = await session.snapshot();
+      const action = args.action ?? "dismiss";
+      const match = findAlertButton(snap.tree, action, args.buttonText);
+      if (!match) {
+        return errorText(
+          `No alert button found${args.buttonText ? ` matching ${JSON.stringify(args.buttonText)}` : ` for "${action}"`}.\n\nCurrent UI:\n` +
+            renderTree(snap.tree),
+        );
+      }
+      const { ref } = match.button;
+      // Two hazards an agent hits that a human never does:
+      // 1. We can catch the dialog mid-entrance-animation, so a captured
+      //    frame is stale by tap time — settle first, and re-resolve fresh
+      //    coordinates on every attempt.
+      // 2. System dialogs drop taps inside their tap-jacking cooldown —
+      //    back off between retries.
+      const settleDeadline = Date.now() + 2_000;
+      let prev = snap;
+      while (Date.now() < settleDeadline) {
+        await sleep(200);
+        const next = await session.snapshot();
+        if (isEmptyDiff(diffTrees(prev.tree, next.tree))) break;
+        prev = next;
+      }
+      const RETRY_DELAYS = [400, 1_500, 2_500];
+      let attempts = 0;
+      let dismissed = false;
+      for (const delay of RETRY_DELAYS) {
+        await sleep(delay);
+        const fresh = session.latest!.byRef.get(ref) ?? (await session.snapshot()).byRef.get(ref);
+        if (!fresh) {
+          dismissed = true;
+          break;
+        }
+        attempts++;
+        await session.driver.tap(fresh.frame.x + fresh.frame.w / 2, fresh.frame.y + fresh.frame.h / 2);
+        await sleep(650);
+        dismissed = !(await session.snapshot()).byRef.has(ref);
+        if (dismissed) break;
+      }
+      const others = match.candidates
+        .filter((b) => b.ref !== ref)
+        .map(describeNode)
+        .join(", ");
+      const retryNote = attempts > 1 ? ` (needed ${attempts} taps — dialog tap-cooldown)` : "";
+      if (!dismissed) {
+        return errorText(
+          `Tapped ${describeNode(match.button)} ${attempts}× but the dialog is still on screen.\n\nCurrent UI:\n` +
+            renderTree(session.latest!.tree),
+        );
+      }
+      return text(
+        `Tapped ${describeNode(match.button)}${retryNote}${others ? ` (other buttons were: ${others})` : ""}. Changes:\n${await actionDiff(session)}`,
+      );
     },
   );
 

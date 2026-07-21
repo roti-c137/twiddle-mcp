@@ -4,7 +4,7 @@
 
 **Blocking `wait_for` primitives and semantic UI diffs for the iOS Simulator and Android Emulator.** An MCP server that lets coding agents (Claude Code, Cursor, any MCP client) drive and — critically — *verify* mobile apps without screenshot → sleep → screenshot polling.
 
-Web agents already have this: Playwright MCP's accessibility snapshots and `browser_wait_for`. Mobile agents don't. This fills that gap.
+Web agents already have this: Playwright MCP's accessibility snapshots and `browser_wait_for`. On mobile, waiting exists only in fragments — Maestro's flow engine has implicit waits, SilbercueSwift waits on log patterns (iOS only), Appium-based stacks can script visibility waits — but no cross-platform MCP server makes blocking tree-based waits and semantic diffs the primitives agents call directly. This fills that gap.
 
 ```
 agent: tap(ref=e4)                      → "Tapped button 'Load Data'"
@@ -38,8 +38,9 @@ Requirements: macOS with Xcode (iOS) and/or the Android SDK with `adb` on PATH. 
 | `wait_for_idle` | Block until the UI stops changing. Volatile elements (clocks, spinners) are auto-detected and ignored. |
 | `get_ui_tree` | Accessibility tree as text with `[ref=eN]` markers — cheaper and more precise than a screenshot. |
 | `ui_diff` | "What changed since snapshot N?" as short sentences. |
+| `handle_alert` | Accept/dismiss system & in-app dialogs from the tree — handles entrance-animation frames and the tap-jacking cooldown that silently swallows an agent's too-fast taps, with verify-and-retry. |
 
-**Driver:** `list_devices` · `launch_app` · `terminate_app` · `tap` (by ref / selector / x,y — refs re-resolve against the live tree; a vanished element returns the current tree instead of a blind tap) · `type_text` · `swipe` · `press_button` · `screenshot` (fallback for purely visual checks).
+**Driver:** `list_devices` · `launch_app` · `terminate_app` · `tap` (by ref / selector / x,y — refs re-resolve against the live tree; a vanished element returns the current tree instead of a blind tap; `scroll:true` swipes through content until the selector appears, settle-aware so it never taps a still-moving list) · `type_text` · `swipe` · `press_button` · `screenshot` (fallback for purely visual checks).
 
 ## How it works
 

@@ -1,0 +1,46 @@
+{
+  "type": "XCUIElementTypeApplication",
+  "label": "SpringBoard",
+  "rect": { "x": 0, "y": 0, "width": 393, "height": 852 },
+  "isEnabled": "1",
+  "children": [
+    {
+      "type": "XCUIElementTypeWindow",
+      "rect": { "x": 0, "y": 0, "width": 393, "height": 852 },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "children": [
+        {
+          "type": "XCUIElementTypeAlert",
+          "label": "“DemoApp” Would Like to Send You Notifications",
+          "rect": { "x": 45, "y": 300, "width": 303, "height": 200 },
+          "isEnabled": "1",
+          "isVisible": "1",
+          "children": [
+            {
+              "type": "XCUIElementTypeStaticText",
+              "label": "Notifications may include alerts, sounds and icon badges.",
+              "rect": { "x": 60, "y": 340, "width": 273, "height": 40 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeButton",
+              "label": "Don’t Allow",
+              "rect": { "x": 45, "y": 440, "width": 151, "height": 44 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            },
+            {
+              "type": "XCUIElementTypeButton",
+              "label": "Allow",
+              "rect": { "x": 197, "y": 440, "width": 151, "height": 44 },
+              "isEnabled": "1",
+              "isVisible": "1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,8 @@
 import type { UINode } from "../../tree/model.js";
 import { normalizeAndroid } from "../../tree/normalize-android.js";
-import { swipeActions, tapActions } from "../http.js";
 import type { ButtonName, DeviceInfo, Driver } from "../types.js";
 import { adb, adbBinary } from "./adb.js";
-import { ensureUia2, stopUia2, uia2Actions, uia2Source, type Uia2Session } from "./uia2.js";
+import { ensureUia2, stopUia2, uia2Source, type Uia2Session } from "./uia2.js";
 
 const KEYCODES: Record<ButtonName, number> = {
   home: 3,
@@ -42,7 +41,7 @@ export class AndroidDriver implements Driver {
   }
 
   async tap(x: number, y: number): Promise<void> {
-    await this.withRecovery(() => uia2Actions(this.session, tapActions(x, y)));
+    await adb(this.device.id, ["shell", "input", "tap", String(Math.round(x)), String(Math.round(y))]);
   }
 
   async typeText(text: string, submit = false): Promise<void> {
@@ -53,7 +52,12 @@ export class AndroidDriver implements Driver {
   }
 
   async swipe(from: { x: number; y: number }, to: { x: number; y: number }, durationMs: number): Promise<void> {
-    await this.withRecovery(() => uia2Actions(this.session, swipeActions(from, to, durationMs)));
+    await adb(this.device.id, [
+      "shell", "input", "swipe",
+      String(Math.round(from.x)), String(Math.round(from.y)),
+      String(Math.round(to.x)), String(Math.round(to.y)),
+      String(Math.round(durationMs)),
+    ]);
   }
 
   async pressButton(name: ButtonName): Promise<void> {
